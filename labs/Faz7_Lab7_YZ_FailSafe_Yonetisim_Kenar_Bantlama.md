@@ -109,7 +109,7 @@
   │ KATMAN 3 · YZ (DANIŞMAN) — Kamera + model (Z3a)                              │
   │ OK/NOK + güven skoru · dozaj önerisi                                         │
   │ ▸ Hiçbir aktüatörü doğrudan sürmez                                           │
-  └─────────────────────────────────────────────────────────────────────────┘
+  └───────────────────────────────────────────────────────────────────────┘
 ```
 
 **Neden IF-THEN kuralları normal PLC'de, Safety PLC'de değil?** Hız düşürme ve ret, **kalite** önlemleridir, insan koruma önlemi değildir. Safety PLC'ye YZ'ye bağlı mantık eklemek, emniyet programını sertifikasız bir girdiye bağımlı kılar ve her model değişikliğinde emniyet yeniden doğrulaması gerektirir. Safety PLC'nin görevi tek ve değişmezdir: **katman 1–3 ne yaparsa yapsın, katman 0 sınırlarının dışına çıkılmamasını garanti etmek.** Örneğin YZ'nin önerisi ve insan onayı ne olursa olsun, tutkal STB'yi geçemez, kapak açıkken bıçak dönmez, ayar modunda SLS aşılamaz.
@@ -227,7 +227,7 @@ HER ONAY loglanır: {zaman, kişi, kural, seçenek, güven istatistikleri, kare 
 | 🔵 Var | **7** | 01, 03, 04, 06, 08, 10, 13 |
 | 🟢 Doğrulanmış | **0** | Bağımsız teyit henüz yok |
 
-> **Dürüst değerlendirme:** Bu proje bir **masa başı çalışmasıdır**. Hiçbir başlık "Doğrulanmış" değildir, çünkü bağımsız bir teyit (test, denetim, tatbikat) yapılmamıştır. Denetçinin ilk sorusu "bunu **işlettjiğinizi** gösterin" olacaktır. **Hedef:** 90 gün içinde her başlıkta **bir basamak yukarı**. En kritik iki başlık, emniyetle doğrudan ilgili **03 Safety Functions** ve **15 Verification/Test**'tir; 20 Ocak 2027 Makine Tüzüğü tarihi bunlara bağlıdır.
+> **Dürüst değerlendirme:** Bu proje bir **masa başı çalışmasıdır**. Hiçbir başlık "Doğrulanmış" değildir, çünkü bağımsız bir teyit (test, denetim, tatbikat) yapılmamıştır. Denetçinin ilk sorusu "bunu **işlettiğinizi** gösterin" olacaktır. **Hedef:** 90 gün içinde her başlıkta **bir basamak yukarı**. En kritik iki başlık, emniyetle doğrudan ilgili **03 Safety Functions** ve **15 Verification/Test**'tir; 20 Ocak 2027 Makine Tüzüğü tarihi bunlara bağlıdır.
 
 ### 3.2 90 günlük plan (bir basamak yukarı)
 
