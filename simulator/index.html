@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety 4.0 Dijital İkiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Safety 4.0 Dijital İkiz · Otomatik Kenar Bantlama Makinesi</h1>
+    <span>Siber-fiziksel güvenlik simülatörü · ISO 13849 · IEC 62443 · CRA · Lab 1–7</span>
+  </div>
+  <div class="stat"><span class="led" id="hLed"></span><div><b id="hState">—</b><small id="hSub">Makine durumu</small></div></div>
+  <div class="stat"><span class="led" id="hSecLed"></span><div><b id="hSec">0/5</b><small>Siber savunma katmanı</small></div></div>
+  <div class="row">
+    <button class="btn pri" data-act="tour" id="bTour">▶ Sunum modu</button>
+    <button class="btn grn" data-act="start" id="bStart">▶ Başlat</button>
+    <button class="btn" data-act="stop">■ Durdur</button>
+    <button class="btn" data-act="reset" title="Fiziksel reset butonu (SF10)">↺ Reset</button>
+  </div>
+  <button class="estop" data-act="estop" id="bEstop" aria-pressed="false" title="Acil Durdurma (SF1)">ACİL<br>STOP</button>
+</header>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-tab="t1" aria-selected="true"><span class="n">1</span>Canlı Makine &amp; Mimari</button>
+  <button role="tab" data-tab="t2" aria-selected="false"><span class="n">2</span>Saldırı &amp; Fiziksel Etki</button>
+  <button role="tab" data-tab="t3" aria-selected="false"><span class="n">3</span>SBOM &amp; CVE</button>
+  <button role="tab" data-tab="t4" aria-selected="false"><span class="n">4</span>CRA Bildirim Kronometresi</button>
+  <button role="tab" data-tab="t5" aria-selected="false"><span class="n">5</span>YZ Fail-Safe Testi</button>
+  <button role="tab" data-tab="t6" aria-selected="false"><span class="n">6</span>Evidence Pack &amp; RACI</button>
+  <button role="tab" data-tab="t7" aria-selected="false"><span class="n">7</span>Mevcut vs Hedef</button>
+</nav>
+
+<div class="wrap">
+<main>
+<!-- ============ SEKME 1 ============ -->
+<section class="pane on" id="t1">
+  <div class="card">
+    <header><h2>Makine Görünümü · Canlı</h2><p>Panel besleme → ön freze → tutkal → giyotin → baskı merdaneleri → son freze istasyonlarından geçer; etkilenen istasyon renk değiştirir</p></header>
+    <div class="scroll"><svg class="dia mach" id="svgMach" viewBox="0 0 960 250" role="img" aria-label="Kenar bantlama makinesi yandan görünüm"></svg></div>
+  </div>
+  <div class="card">
+    <header><h2>Normal Kontrol Yolu ve Bağımsız Emniyet Yolu</h2><p>Lab 1 · Faz 1 Safety Function Map (SF1–SF11)</p></header>
+    <div class="scroll"><svg class="dia" id="svgPath" viewBox="0 0 960 340" role="img" aria-label="Kontrol yolu ve emniyet yolu diyagramı"></svg></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" data-act="guard" id="bGuard">Freze kapağını aç</button>
+      <span class="small mut" id="guardTxt">Kapak kapalı ve kilitli (SF2)</span>
+    </div>
+  </div>
+  <div class="card">
+    <header><h2>IEC 62443 Ağ Topolojisi · Zone &amp; Conduit</h2><p>Lab 2 · Z0 İnternet → Z1 IT → Z2 DMZ → Z3 OT → Z4 Safety</p></header>
+    <div class="scroll"><svg class="dia" id="svgTopo" viewBox="0 0 960 380" role="img" aria-label="Ağ bölgeleri topolojisi"></svg></div>
+  </div>
+  <div class="card">
+    <header><h2>Güvenlik Anahtarları</h2>
+      <div class="row"><button class="btn red" data-act="preset" data-v="0">Mevcut mimari (hepsi kapalı)</button><button class="btn grn" data-act="preset" data-v="1">Hedef mimari (hepsi açık)</button></div>
+    </header>
+    <div class="grid2" id="toggles"></div>
+    <p class="note" style="margin-top:12px" id="postureTxt"></p>
+  </div>
+  <div class="card">
+    <header><h2>Lab 1 · 8 Kritik Soru</h2><p>Soruya tıklayarak kenar bantlama makinesi için cevabı açın</p></header>
+    <div class="qa" id="q8"></div>
+  </div>
+  <div class="card">
+    <header><h2>ISO 13849-1 PL Hesaplayıcı</h2><div class="row"><button class="btn" data-act="plPreset" data-v="sf2">SF2 duruş sensörleri (Bölüm 4.1.1)</button><button class="btn" data-act="plPreset" data-v="cat3">Örnek: Kategori 3</button></div></header>
+    <p class="note" style="margin:0 0 12px">Basitleştirilmiş yöntem (ISO 13849-1 Tablo 7 mantığı). Kategori 4 / DC yüksek ve Kategori 3 / DC orta için kanal MTTFd ≥ 100 yılda Ek K değeri (2,47×10⁻⁸ ve 4,29×10⁻⁸) gösterilir; diğer durumlarda PL'nin PFHd aralığı verilir. Kesin değer için SISTEMA kullanılmalıdır. Zincirdeki üretici değerleri Bölüm 4.1.2'deki veri sayfalarından alınmıştır.</p>
+    <h3 style="margin-bottom:8px">A · Tek alt sistem</h3>
+    <div class="plf">
+      <label>Kategori<select id="plCat"><option value="B">B</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
+      <label>Bileşen 1 MTTFd (yıl)<input id="plM1" type="number" min="0" step="1" value="1643"></label>
+      <label>Bileşen 2 MTTFd (yıl)<input id="plM2" type="number" min="0" step="1" value=""></label>
+      <label>Bileşen 3 MTTFd (yıl)<input id="plM3" type="number" min="0" step="1" value=""></label>
+      <label>DCavg (%)<input id="plDC" type="number" min="0" max="100" step="0.5" value="99"></label>
+      <label>Gerekli PLr<select id="plR"><option>a</option><option>b</option><option>c</option><option>d</option><option selected>e</option></select></label>
+    </div>
+    <div style="margin-top:10px"><div class="small mut" style="margin-bottom:4px">Ortak neden arızası (CCF) önlemleri · Ek F puanları · en az 65 gerekir (Kategori 2, 3, 4)</div><div class="ccf" id="plCCF"></div></div>
+    <div class="plout" id="plOut"></div>
+    <p class="small" id="plMsg" style="margin:8px 0 0"></p>
+    <h3 style="margin:18px 0 8px">B · Emniyet fonksiyonu zinciri (PFHd toplamı)</h3>
+    <div class="scroll"><table class="chain" id="plChain"></table></div>
+    <div class="plout" id="plChainOut"></div>
+    <h3 style="margin:18px 0 8px">C · SF1–SF10 özeti (rapor Bölüm 4.1.2)</h3>
+    <p class="note" style="margin:0 0 8px">Referans bileşen setiyle hesaplanan zincirler. "Yükle" zinciri B bölümüne aktarır. V = varsayım değeri.</p>
+    <div class="scroll"><table class="chain" id="sfTbl"></table></div>
+  </div>
+  <div class="card">
+    <header><h2>Lab 2 · Uzak Erişim 6 Karar Matrisi</h2><p id="decScore"></p></header>
+    <p class="note" style="margin:0 0 12px">Tedarikçi, besleme hızı ayarı ve freze arıza teşhisi için uzaktan PLC/IPC erişimi istiyor. Her satırda bir seçim yapın; dört karar yukarıdaki güvenlik anahtarlarına bağlıdır.</p>
+    <div class="dec" id="dec6"></div>
+  </div>
+</section>
+
+<!-- ============ SEKME 2 ============ -->
+<section class="pane" id="t2">
+  <div class="card">
+    <header><h2>Saldırgan Profili Seç</h2><p>Lab 3 · 5 adımlı zincir: Profil → Giriş → Eylem → Zincir → Fiziksel sonuç</p></header>
+    <div class="grid4" id="profiles"></div>
+  </div>
+  <div class="card">
+    <header><h2 id="atkTitle">Saldırı Zinciri</h2>
+      <div class="row">
+        <label class="small row" style="gap:6px;cursor:pointer"><input type="checkbox" id="didChk" checked style="width:18px;height:18px;accent-color:var(--c)"> Derinlemesine savunma testi (blok sonrası sızmayı varsay)</label>
+        <button class="btn red big" data-act="attack" id="bAttack">⚡ Saldırıyı Başlat</button>
+      </div>
+    </header>
+    <div class="scroll"><svg class="dia" id="svgAtk" viewBox="0 30 960 145" role="img" aria-label="Saldırı zinciri animasyonu"></svg></div>
+    <div class="grid2" style="margin-top:12px">
+      <div><h3 style="margin-bottom:8px">Senaryo</h3><div id="atkDesc" class="small"></div></div>
+      <div><h3 style="margin-bottom:8px">Safety 4.0 Risk Skoru · L × S × E</h3>
+        <div class="score" id="score"></div>
+        <p class="small" id="scoreTxt" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <header><h2>MITRE ATT&amp;CK for ICS · Saldırı Zaman Çizelgesi</h2><p id="ttpSum">Saldırı zincirinin her adımı ATT&amp;CK for ICS tekniğiyle eşlenir</p></header>
+    <div class="ttp" id="ttp"></div>
+  </div>
+  <div class="card">
+    <header><h2>Safety 4.0 Risk Isı Haritası · L × S × E</h2><p>Güvenlik anahtarları değiştikçe senaryolar matris içinde hareket eder · satır L, sütun E</p></header>
+    <div class="hm" id="hm"></div>
+    <p class="small mut" style="margin:10px 0 0">T1–T4 saldırgan profilleri · R5 PROFINET DoS · R6 HMI'dan yazılımsal reset · R7 bozuk YZ modeli. Renk: kırmızı Kritik (18–27), turuncu Yüksek (9–17), sarı Orta (4–8), yeşil Düşük (1–3). S=3 katmanındaki her nokta skordan bağımsız olarak önceliklidir.</p>
+  </div>
+  <div class="card">
+    <header><h2>Olay Müdahale ve Kurtarma Akışı</h2><p>Lab 4 · Tespit → İzolasyon → Güvenli Duruş → Temiz Geri Yükleme → Doğrulama</p></header>
+    <div class="grid2">
+      <ul class="steps" id="irSteps"></ul>
+      <div class="row" style="align-content:flex-start;gap:12px">
+        <button class="btn pri big" data-act="ir" id="bIR">Olay Müdahalesini Başlat</button>
+        <p class="note">Saldırıdan sonra PLC'de kalan zararlı parametreler (ör. tutkal set değeri, F-program eşiği) ancak <b>altın imajdan temiz geri yükleme</b> ile silinir. Reset tek başına yetmez.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEKME 3 ============ -->
+<section class="pane" id="t3">
+  <div class="card">
+    <header><h2>SBOM · Kontrol Ünitesi Yazılım Malzeme Listesi</h2><p>Lab 5 · 13 bileşen · CycloneDX 1.5 · bileşen/sürüm eşleşmeleri örnek konfigürasyon</p></header>
+    <div class="scroll" style="max-height:380px;overflow-y:auto"><table id="sbom"></table></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <header><h2>CVE Kayıtları</h2><p>Gerçek CVE'ler + Faz 6 kurgusal sıfırıncı gün</p></header>
+      <div id="cveList" style="display:grid;gap:8px"></div>
+      <button class="tg" id="tgModbus" role="switch" aria-checked="false" style="margin-top:12px"><span class="sw"></span><span><b>EdgeMaster Modbus sunucu modu</b><span>Açılırsa libmodbus'taki zafiyetli <code>modbus_reply()</code> yolu ağdan erişilebilir olur (Şart 3 yeniden değerlendirilir).</span></span></button>
+    </div>
+    <div class="card">
+      <header><h2 id="cveTitle">3 Şartlı Etki Testi</h2></header>
+      <div id="cveInfo" class="small" style="margin-bottom:10px"></div>
+      <button class="btn pri big" data-act="cveRun" id="bCve" style="width:100%;margin-bottom:12px">3 Şartlı Etki Testini Çalıştır</button>
+      <div class="chk" id="cveChk"></div>
+      <div id="cveDec" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEKME 4 ============ -->
+<section class="pane" id="t4">
+  <div class="card">
+    <header><h2>AB CRA Madde 14 · Olay Bildirim Kronometresi</h2><p>Lab 6 · EMS-2026-007 (kurgusal) · EdgeMaster uzak servis API kimlik doğrulama atlatma</p></header>
+    <div class="grid2">
+      <div>
+        <div class="small mut">Simülasyon saati (farkına varmadan itibaren)</div>
+        <div class="clock" id="craClock">T+ 000 s 00 dk</div>
+        <div class="small mut" id="craDay" style="margin-top:4px">Henüz istismar tespit edilmedi</div>
+      </div>
+      <div class="row" style="align-content:flex-start">
+        <button class="btn red big" data-act="craStart" id="bCra">Aktif İstismar Tespit Et</button>
+        <button class="btn" data-act="craPause" id="bCraP" disabled>Duraklat</button>
+        <button class="btn" data-act="craReset">Sıfırla</button>
+        <label class="small row" style="gap:6px">Hız
+          <select id="craSpeed" style="background:var(--p3);border:1px solid var(--ln2);border-radius:6px;padding:6px;min-height:40px">
+            <option value="2">1 sn = 2 saat</option><option value="6" selected>1 sn = 6 saat</option><option value="24">1 sn = 1 gün</option>
+          </select></label>
+      </div>
+    </div>
+    <div class="tl" id="craTl"><i id="craBar"></i></div>
+    <div style="height:22px"></div>
+    <p class="note">Senaryo: Polonya'daki müşteri sahasında gece 03:12'de tutkal set değeri 285 °C'ye çekildi, alarm kapatıldı. Üretici AB dışında (TR) → Md. 14(7): ithalatçı Almanya'da → Almanya koordinatör CSIRT'i + ENISA (Single Reporting Platform).</p>
+  </div>
+  <div class="tasks" id="craTasks"></div>
+  <div class="card">
+    <header><h2 id="prevTitle">Bildirim Önizlemesi</h2><button class="btn" data-act="copyPrev">Kopyala</button></header>
+    <pre class="prev" id="craPrev">Bir görev kartını gönderdiğinizde SRP bildiriminin önizlemesi burada görünür.</pre>
+  </div>
+</section>
+
+<!-- ============ SEKME 5 ============ -->
+<section class="pane" id="t5">
+  <div class="grid2">
+    <div class="card">
+      <header><h2>Kenar Bandı Kamerası · Canlı</h2><span class="pill" id="aiMode">—</span></header>
+      <div class="cam"><svg id="camSvg" viewBox="0 0 640 360" aria-label="Kamera görüntüsü"></svg></div>
+      <div class="grid3" style="margin-top:10px;text-align:center">
+        <div class="card" style="padding:8px"><small class="mut">Panel</small><div class="mono" id="aiCnt" style="font-size:20px">0</div></div>
+        <div class="card" style="padding:8px"><small class="mut">Manuel kontrol tamponu</small><div class="mono" id="aiBuf" style="font-size:20px">0</div></div>
+        <div class="card" style="padding:8px"><small class="mut">YZ–lazer uyumsuzluğu</small><div class="mono" id="aiDis" style="font-size:20px">0</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <header><h2>Güven Skoru</h2><span class="small mut">Eşik: %95 otomatik · %85 karar sınırı</span></header>
+      <div class="row" style="gap:18px;align-items:flex-end">
+        <div class="conf" id="aiConf">—</div>
+        <div style="flex:1 1 160px"><div class="small mut" id="aiDec">Hat bekliyor</div><div class="bar" style="height:16px;margin-top:6px"><i id="aiBar" style="width:0"></i><span class="tick" style="left:85%"></span><span class="tick" style="left:95%"></span></div></div>
+      </div>
+      <h3 style="margin:16px 0 8px">Hata Enjeksiyonu</h3>
+      <div class="grid3">
+        <button class="btn red" data-act="aiFault" data-v="lens">Lens Kirliliği Enjekte Et</button>
+        <button class="btn red" data-act="aiFault" data-v="mis">Yanlış Sınıflandırma Tetikle</button>
+        <button class="btn red" data-act="aiFault" data-v="low">Güven Skorunu %65'e Düşür</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" data-act="aiFix" data-v="lens">Lensi temizle</button>
+        <button class="btn" data-act="aiFix" data-v="model">Modeli doğrula / hataları temizle</button>
+        <button class="btn grn" data-act="aiStart">Hattı başlat</button>
+      </div>
+      <div class="ovr" id="ovr" style="margin-top:14px">
+        <h3>Operatör Onayı · Human Override</h3>
+        <p class="small" id="ovrWhy" style="margin:0"></p>
+        <label class="small">Kişisel RFID kartı
+          <select id="ovrUser" style="display:block;width:100%;margin-top:4px;background:var(--p3);border:1px solid var(--ln2);border-radius:6px;padding:8px;min-height:42px">
+            <option value="">— Kart okutun —</option>
+            <option value="op1">Ayşe Yılmaz · Operatör Op-112</option>
+            <option value="op2">Mehmet Kaya · Operatör Op-087</option>
+            <option value="amir">Zeynep Tan · Vardiya Amiri</option>
+          </select></label>
+        <div style="display:grid;gap:6px" id="ovrOpts"></div>
+        <div class="row" style="gap:16px">
+          <button class="phys" data-act="ovrGo" id="bPhys">FİZİKSEL<br>ONAY</button>
+          <p class="note" style="flex:1 1 180px">Onay HMI dokunmatiğiyle değil, pano üzerindeki fiziksel butonla verilir; uzaktan taklit edilemez. Katman 0 (Safety PLC, STB, SLS) hiçbir onayla aşılamaz.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <header><h2>AI Supervisor Kural Tabanı (deterministik, normal PLC)</h2><p>Lab 7 · Katman 0 Safety PLC → Katman 1 kural tabanı → Katman 2 insan → Katman 3 YZ</p></header>
+    <div class="rules" id="rules"></div>
+  </div>
+</section>
+
+<!-- ============ SEKME 6 ============ -->
+<section class="pane" id="t6">
+  <div class="card">
+    <header><h2>Evidence Pack · 15 Başlık</h2><button class="btn" data-act="epReset">Lab 7 sonu değerlerine dön</button></header>
+    <div class="mat" id="epBar"></div>
+    <div class="legend" id="epSum" style="margin:8px 0 12px"></div>
+    <div class="ep" id="ep"></div>
+  </div>
+  <div class="card">
+    <header><h2>Safety 4.0 RACI Matrisi</h2><button class="btn" data-act="raciReset">Varsayılana dön</button></header>
+    <div class="legend" style="margin-bottom:10px"><span><b>R</b> yapan</span><span><b>A</b> nihai sorumlu (satır başına tek)</span><span><b>C</b> görüşü alınan</span><span><b>I</b> bilgilendirilen</span><span>Hücreye tıklayarak değiştirin</span></div>
+    <p class="small" id="raciVal" style="margin:0 0 10px"></p>
+    <div class="scroll"><table class="raci" id="raci" style="min-width:820px"></table></div>
+  </div>
+  <div class="card">
+    <header><h2>Oturum Raporu</h2><div class="row"><button class="btn" data-act="repRefresh">Yenile</button><button class="btn pri" data-act="repCopy">Panoya kopyala</button></div></header>
+    <p class="note" style="margin:0 0 10px">Bu oturumda çalıştırılan saldırıları, CVE kararlarını, CRA süreçlerini, YZ olaylarını ve yönetişim durumunu tek metinde toplar; rapora veya sunum notlarına yapıştırılabilir.</p>
+    <pre class="prev" id="sessRep"></pre>
+  </div>
+</section>
+
+<!-- ============ SEKME 7 ============ -->
+<section class="pane" id="t7">
+  <div class="card">
+    <header><h2>Mevcut ve Hedef Mimari · Aynı Saldırı, Eş Zamanlı</h2><p>Sol: tüm savunmalar kapalı (0/6) · Sağ: tüm savunmalar açık (6/6) · ana makine durumunu etkilemez</p></header>
+    <div class="grid4" id="cmpProf"></div>
+    <div class="row" style="margin-top:12px"><button class="btn red big" data-act="cmpRun" id="bCmp">⚡ Karşılaştırmayı Başlat</button><span class="small mut">Sağ tarafta saldırı bloklandıktan sonra "sızma varsayımı" ile emniyet katmanı da sınanır.</span></div>
+  </div>
+  <div class="cmp">
+    <div class="card side" id="cmpL"></div>
+    <div class="card side" id="cmpR"></div>
+  </div>
+</section>
+</main>
+
+<aside>
+  <div class="card">
+    <header><h2>Canlı Telemetri</h2><span class="pill" id="mState">—</span></header>
+    <div class="gauge"><div class="lbl"><span>Tutkal kazanı (HMI gösterimi)</span><span id="gSet">set 200 °C</span></div><div class="val" id="gHmi">—</div>
+      <div class="bar"><i id="gBar"></i><span class="tick" style="left:66.7%" title="220"></span><span class="tick" style="left:76.7%" title="230 STB"></span><span class="tick" style="left:83.3%" title="250 yangın"></span></div>
+      <div class="lbl"><span>STB yerel gösterge (bağımsız)</span><span class="mono" id="gStb">—</span></div></div>
+    <div class="gauge"><div class="lbl"><span>Ön freze devri</span><span>fren ≤ 10 s</span></div><div class="val" id="gRpm">0 d/dk</div><div class="bar"><i id="rBar" style="background:var(--c)"></i></div></div>
+    <div class="gauge"><div class="lbl"><span>Besleme hızı</span><span id="gFeedLim">SLS 2 m/dk</span></div><div class="val" id="gFeed">0.0 m/dk</div><div class="bar"><i id="fBar" style="background:var(--c)"></i></div></div>
+    <div class="leds" id="leds"></div>
+  </div>
+  <div class="card">
+    <header><h2>Sistem Log Konsolu</h2><button class="btn" data-act="clearLog" style="min-height:32px;padding:4px 10px">Temizle</button></header>
+    <div class="log" id="log" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <header><h2>Ağ Trafiği İzleyici</h2><div class="row"><label class="small row" style="gap:6px;cursor:pointer"><input type="checkbox" id="pkF" style="width:16px;height:16px;accent-color:var(--c)"> Yalnızca şüpheli/düşürülen</label><button class="btn" data-act="pkPause" id="bPk" style="min-height:32px;padding:4px 10px">Duraklat</button></div></header>
+    <div class="pk" id="pk"></div>
+    <p class="small mut" style="margin:8px 0 0">Gösterim amaçlı sentetik trafik: Modbus TCP, S7comm-plus, OPC UA, PROFIsafe, MQTT, HTTPS.</p>
+  </div>
+</aside>
+</div>
+
+<div class="tour" id="tour" role="dialog" aria-label="Sunum modu">
+  <div class="row" style="justify-content:space-between"><span class="small mono" id="tourN">1/11</span><button class="btn" data-act="tourClose" style="min-height:32px;padding:2px 10px">Kapat ✕</button></div>
+  <div class="bar"><i id="tourBar" style="background:var(--c)"></i></div>
+  <h3 id="tourT"></h3>
+  <p id="tourD"></p>
+  <div class="row" style="justify-content:space-between;margin-top:4px">
+    <button class="btn" data-act="tourPrev" id="tourPrev">← Geri</button>
+    <button class="btn" data-act="tourRun">↻ Adımı tekrar oynat</button>
+    <button class="btn pri" data-act="tourNext" id="tourNext">İleri →</button>
+  </div>
+</div>
+<div id="alarm" role="alert">
+  <span class="led r blink" style="width:22px;height:22px"></span>
+  <b id="alarmT">FİZİKSEL ZARAR ALARMI</b>
+  <p id="alarmP"></p>
+  <button class="btn" data-act="ackAlarm" style="background:#fff;color:#8f150e;border-color:#fff">Alarmı onayla</button>
+</div>
+
+<script src="js/app1.js"></script>
+<script src="js/app2.js"></script>
+<script src="js/app3.js"></script>
+<script src="js/app4.js"></script>
+<script src="js/app5.js"></script>
+</body>
+</html>

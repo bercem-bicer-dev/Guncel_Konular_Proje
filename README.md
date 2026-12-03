@@ -14,7 +14,7 @@ Bu depo, **Yazılım Mühendisliği Güncel Konular** dersi kapsamında AIMSAD k
 | :--- | :--- |
 | [`docs/Safety40_Proje_Raporu.md`](docs/Safety40_Proje_Raporu.md) | Yedi labı birleştiren proje raporu: özet, yöntem, varsayımlar, bulgular, SF1–SF10 PL hesapları, IEC 62443 SL-T/SL-C, mevzuat → kanıt eşlemesi, doğrulama planı, 90 günlük plan, kaynakça |
 | [`labs/`](labs/) | Faz 1–7 ayrıntılı laboratuvar çalışmaları (Markdown) |
-| [`simulator/index.html`](simulator/index.html) | **Safety 4.0 Dijital İkiz** · tek dosyalık, koyu temalı SCADA/HMI simülatörü (internet gerekmez) |
+| [`simulator/`](simulator/) | **Safety 4.0 Dijital İkiz** · koyu temalı SCADA/HMI simülatörü: `index.html` + `css/style.css` + `js/app1–5.js` (sunucu veya kurulum gerekmez) |
 | `Lab 1 … Lab 7 - Şişeleme ve PaketPro 3000.pdf` | Bootcamp'in çözümlü referans laboratuvar föyleri |
 | `Otomatik Kenar Bantlama Makinesi - SWOT Analizi ve Proje Degerlendirmesi.pdf` | Makinenin SWOT analizi (proje girdisi) |
 | `lab3 risk.pdf` | Lab 3 risk çalışması (proje girdisi) |
@@ -39,7 +39,7 @@ Her Faz dosyası o labın ilk çıktısıdır; labların birleştirilmiş ve gü
 
 ## 🖥️ Dijital İkiz Simülatörü
 
-`simulator/index.html` dosyasını indirip tarayıcıda açmanız yeterlidir. Yedi sekme:
+`simulator/` klasörünü olduğu gibi indirip (veya depoyu klonlayıp) `simulator/index.html` dosyasını tarayıcıda açmanız yeterlidir; `css/` ve `js/` alt klasörleri `index.html` ile aynı yerde durmalıdır. Yedi sekme:
 
 1. **Canlı Makine & Mimari** · hareketli makine, normal / emniyet yolu, Z0–Z4 topolojisi, 6 güvenlik anahtarı, ISO 13849 PL hesaplayıcı (SF1–SF10 özeti dahil)
 2. **Saldırı & Fiziksel Etki** · 4 saldırgan profili, saldırı zinciri, canlı L×S×E skoru, MITRE ATT&CK for ICS zaman çizelgesi, risk ısı haritası
